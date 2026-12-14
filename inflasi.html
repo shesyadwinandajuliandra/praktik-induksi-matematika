@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praktik 1 - Induksi Matematika Pada Inflasi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th { background: #e2e8f0; }
+    tbody tr:hover { background-color: #f1f5f9; }
+    .nav-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <a class="nav-link" href="index.html">← Kembali ke Index</a>
+  <h1>Simulasi Induksi Matematika Pada Inflasi</h1>
+
+  <div class="box">
+    <h2>Parameter Simulasi</h2>
+    <div class="grid">
+      <div>
+        <label for="danaAwal">Uang Tersedia (Rp)</label>
+        <input type="number" id="danaAwal" value="100000" min="1" />
+      </div>
+      <div>
+        <label for="hargaAwal">Harga Awal Buku 2025 (Rp)</label>
+        <input type="number" id="hargaAwal" value="13250" min="1" />
+      </div>
+      <div>
+        <label for="inflasiPersen">Tingkat Inflasi per Tahun (%)</label>
+        <input type="number" id="inflasiPersen" value="5" step="0.1" min="0" />
+      </div>
+      <div>
+        <label for="tahunAkhir">Simulasi Sampai Tahun</label>
+        <input type="number" id="tahunAkhir" value="2030" min="2025" />
+      </div>
+    </div>
+    <button type="button" onclick="simulasiInflasi()">Hitung Simulasi</button>
+  </div>
+
+  <div class="box">
+    <h2>Ringkasan Daya Beli</h2>
+    <p id="ringkasanDayaBeli">Klik "Hitung Simulasi" untuk melihat hasil.</p>
+
+    <h2>Tabel Perkembangan Harga & Daya Beli</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tahun</th>
+          <th>Ke-n</th>
+          <th>Harga Buku (Rp)</th>
+          <th>Jumlah Buku Terbeli (Utuh)</th>
+          <th>Daya Beli Tepat (Buku)</th>
+          <th>Perubahan Daya Beli</th>
+        </tr>
+      </thead>
+      <tbody id="tabelInflasiBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function simulasiInflasi() {
+      const danaAwal = parseFloat(document.getElementById("danaAwal").value);
+      const hargaAwal = parseFloat(document.getElementById("hargaAwal").value);
+      const inflasiRate = parseFloat(document.getElementById("inflasiPersen").value) / 100;
+      const tahunAkhir = parseInt(document.getElementById("tahunAkhir").value, 10);
+      const tahunMulai = 2025;
+
+      const tbody = document.getElementById("tabelInflasiBody");
+      const ringkasan = document.getElementById("ringkasanDayaBeli");
+      tbody.innerHTML = "";
+
+      if (isNaN(danaAwal) || isNaN(hargaAwal) || isNaN(inflasiRate) || isNaN(tahunAkhir) || tahunAkhir < tahunMulai) {
+        ringkasan.textContent = "Mohon masukkan nilai yang valid (tahun akhir minimal 2025).";
+        return;
+      }
+
+      let hargaBuku = hargaAwal;
+      let dayaBeliSebelumnya = null;
+      const dayaBeliAwal = danaAwal / hargaAwal;
+      let dayaBeliAkhir = dayaBeliAwal;
+
+      const totalLangkah = tahunAkhir - tahunMulai;
+
+      for (let n = 0; n <= totalLangkah; n++) {
+        const tahun = tahunMulai + n;
+
+        if (n > 0) {
+          hargaBuku = hargaBuku * (1 + inflasiRate);
+        }
+
+        const jumlahBukuUtuh = Math.floor(danaAwal / hargaBuku);
+        const dayaBeliTepat = danaAwal / hargaBuku;
+        dayaBeliAkhir = dayaBeliTepat;
+
+        let statusDayaBeli = "Tahun dasar (2025)";
+        if (dayaBeliSebelumnya !== null) {
+          const selisih = dayaBeliTepat - dayaBeliSebelumnya;
+          const persenBerubah = ((dayaBeliTepat - dayaBeliSebelumnya) / dayaBeliSebelumnya) * 100;
+          statusDayaBeli = `Turun ${Math.abs(selisih).toFixed(2)} buku (${persenBerubah.toFixed(2)}%)`;
+        }
+
+        const row = `
+          <tr>
+            <td>${tahun}</td>
+            <td>n = ${n}</td>
+            <td>${formatRupiah(hargaBuku)}</td>
+            <td>${jumlahBukuUtuh} buku</td>
+            <td>${dayaBeliTepat.toFixed(2)} buku</td>
+            <td>${statusDayaBeli}</td>
+          </tr>
+        `;
+        tbody.insertAdjacentHTML("beforeend", row);
+        dayaBeliSebelumnya = dayaBeliTepat;
+      }
+
+      const penurunanTotal = ((dayaBeliAkhir - dayaBeliAwal) / dayaBeliAwal) * 100;
+      ringkasan.innerHTML = `
+        Dengan uang <strong>${formatRupiah(danaAwal)}</strong>, pada tahun <strong>${tahunMulai}</strong> daya beli setara
+        <strong>${dayaBeliAwal.toFixed(2)} buku</strong> (utuh: <strong>${Math.floor(dayaBeliAwal)}</strong>), sedangkan pada tahun
+        <strong>${tahunAkhir}</strong> daya beli menjadi <strong>${dayaBeliAkhir.toFixed(2)} buku</strong>
+        (utuh: <strong>${Math.floor(dayaBeliAkhir)}</strong>) — perubahan daya beli sebesar <strong>${penurunanTotal.toFixed(2)}%</strong>.
+      `;
+    }
+
+    simulasiInflasi();
+  </script>
+</body>
+</html>
