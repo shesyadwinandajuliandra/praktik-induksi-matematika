@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praktik 2 - Induksi Matematika Pada Aplikasi Tabungan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #15803d; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th { background: #e2e8f0; }
+    tbody tr:hover { background-color: #f1f5f9; }
+    .nav-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <a class="nav-link" href="index.html">← Kembali ke Index</a>
+  <h1>Simulasi Induksi Matematika Pada Aplikasi Tabungan</h1>
+
+  <div class="box">
+    <h2>Input Parameter Tabungan</h2>
+    <div class="grid">
+      <div>
+        <label for="saldoAwal">Saldo Awal (Rp)</label>
+        <input type="number" id="saldoAwal" value="100000" min="0" />
+      </div>
+      <div>
+        <label for="tabunganHarian">Nominal Tabungan Harian (Rp)</label>
+        <input type="number" id="tabunganHarian" value="5000" min="0" />
+      </div>
+      <div>
+        <label for="jumlahHari">Jumlah Hari (n)</label>
+        <input type="number" id="jumlahHari" value="365" min="1" />
+      </div>
+    </div>
+    <button type="button" onclick="simulasiTabungan()">Hitung Saldo</button>
+  </div>
+
+  <div class="box">
+    <h2>Total Saldo Akhir</h2>
+    <p id="totalSaldoAkhir">Klik "Hitung Saldo" untuk melihat total saldo.</p>
+
+    <h2>Riwayat Perkembangan Saldo</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Hari ke-n</th>
+          <th>Setoran Hari Ini</th>
+          <th>Total Saldo (Rp)</th>
+        </tr>
+      </thead>
+      <tbody id="tabelTabunganBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function simulasiTabungan() {
+      const saldoAwal = parseFloat(document.getElementById("saldoAwal").value);
+      const tabunganHarian = parseFloat(document.getElementById("tabunganHarian").value);
+      const jumlahHari = parseInt(document.getElementById("jumlahHari").value, 10);
+
+      const tbody = document.getElementById("tabelTabunganBody");
+      const totalEl = document.getElementById("totalSaldoAkhir");
+      tbody.innerHTML = "";
+
+      if (isNaN(saldoAwal) || isNaN(tabunganHarian) || isNaN(jumlahHari) || jumlahHari < 1) {
+        totalEl.textContent = "Mohon masukkan angka yang valid (jumlah hari minimal 1).";
+        return;
+      }
+
+      let saldo = saldoAwal;
+      let rowsHTML = `
+        <tr>
+          <td>Hari ke-0 (Awal)</td>
+          <td>${formatRupiah(0)}</td>
+          <td>${formatRupiah(saldo)}</td>
+        </tr>
+      `;
+
+      for (let hari = 1; hari <= jumlahHari; hari++) {
+        saldo += tabunganHarian;
+        rowsHTML += `
+          <tr>
+            <td>Hari ke-${hari}</td>
+            <td>${formatRupiah(tabunganHarian)}</td>
+            <td>${formatRupiah(saldo)}</td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = rowsHTML;
+      totalEl.innerHTML = `
+        Total saldo tabungan pada <strong>hari ke-${jumlahHari}</strong> adalah
+        <strong>${formatRupiah(saldo)}</strong>.
+      `;
+    }
+
+    simulasiTabungan();
+  </script>
+</body>
+</html>
